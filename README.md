@@ -1,4 +1,47 @@
-# "Hey Quant" Custom KWS Training Pipeline
+# CAGE-KWS: on-device wake-word detection for ESP32-S3
+
+**Confidence-Adaptive Gated Edge Keyword Spotting.** A tiny keyword-spotting model that listens for the wake phrase **"Hey Astra"** on an ESP32-S3 with an INMP441 I2S microphone, then hands the command audio to a streaming speech recogniser on a host. Built for **Smart India Hackathon 2026** (problem statement SIH26172, ISRO, Hardware / Smart Automation) by team **ASTRAAA**.
+
+| | |
+|---|---|
+| **Model** | DS-CNN-Small on log-mel features, quantised to **INT8 TFLite** |
+| **Size** | **~36.9 KB** model |
+| **Validation accuracy** | **98.33%** |
+| **Target hardware** | ESP32-S3 + INMP441 I2S mic (TFLite Micro) |
+| **Host side (planned)** | WebSocket/TCP stream → Vosk streaming ASR → command parser |
+
+https://github.com/Quantlite/CAGE-KWS/raw/main/SIH.mp4
+
+### Status
+
+| Stage | Status |
+|---|---|
+| Dataset pipeline (positives, hard negatives, Speech Commands, ESC-50/MUSAN noise, augmentation) | ✅ Done |
+| Training, INT8 quantisation, evaluation | ✅ Done |
+| Terminal prototype detecting "Hey Astra" on a laptop mic | ✅ Done |
+| False-trigger robustness re-testing | 🔄 In progress |
+| ESP32-S3 deployment, on-device debounce, latency/RAM benchmark | ⏳ Pending |
+| WebSocket streaming, Vosk ASR, end-to-end command → action | ⏳ Pending |
+
+> Accuracy is on the held-out validation split. The latency printed by `evaluate.py` is host-CPU only; on-device numbers will be added after ESP32-S3 benchmarking.
+
+### Repository layout
+
+| File | Purpose |
+|---|---|
+| `prepare_dataset.py` | Standardise to 1 s / 16 kHz mono, augment (noise mix, time shift, pitch jitter), split |
+| `generate_synthetic_positives.py` | Optional Piper TTS positives |
+| `features.py` | Log-mel feature extraction |
+| `train.py` | DS-CNN-Small training |
+| `quantize.py` | Full-integer INT8 TFLite conversion with a representative dataset |
+| `evaluate.py` | Accuracy, false-reject / false-accept rates, false activations per hour, latency |
+| `estimate_resources.py` | Rough RAM / flash estimate for the microcontroller |
+| `live_test.py` | Real-time microphone test on a laptop |
+
+---
+
+## Training pipeline
+
 
 Trains a DS-CNN-Small keyword spotter for the phrase "hey astra", then
 quantizes it to INT8 TFLite for ESP32-S3 deployment.
