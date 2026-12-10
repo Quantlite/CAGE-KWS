@@ -6,7 +6,7 @@
 |---|---|
 | **Model** | DS-CNN-Small on log-mel features, quantised to **INT8 TFLite** |
 | **Size** | **~36.9 KB** model |
-| **Validation accuracy** | **98.33%** |
+| **Validation accuracy** | **98.33%** (held-out validation split; evaluation log not yet in this repo) |
 | **Target hardware** | ESP32-S3 + INMP441 I2S mic (TFLite Micro) |
 | **Host side (planned)** | WebSocket/TCP stream → Vosk streaming ASR → command parser |
 
@@ -25,6 +25,10 @@ https://github.com/Quantlite/CAGE-KWS/raw/main/SIH.mp4
 
 > Accuracy is on the held-out validation split. The latency printed by `evaluate.py` is host-CPU only; on-device numbers will be added after ESP32-S3 benchmarking.
 
+### Team and contributions
+
+Team ASTRAAA. _To add: team members and who built which part._
+
 ### Repository layout
 
 | File | Purpose |
@@ -37,6 +41,7 @@ https://github.com/Quantlite/CAGE-KWS/raw/main/SIH.mp4
 | `evaluate.py` | Accuracy, false-reject / false-accept rates, false activations per hour, latency |
 | `estimate_resources.py` | Rough RAM / flash estimate for the microcontroller |
 | `live_test.py` | Real-time microphone test on a laptop |
+| `model_out/kws_model/` | Trained float SavedModel. The INT8 `.tflite` file is not committed (`*.tflite` is in `.gitignore`); `quantize.py` regenerates it |
 
 ---
 
@@ -49,9 +54,9 @@ quantizes it to INT8 TFLite for ESP32-S3 deployment.
 ## 0. Install deps
 
 ```bash
-pip install tensorflow numpy librosa soundfile scipy tqdm --break-system-packages
+pip install -r requirements.txt
 # Optional, for synthetic positive generation:
-pip install piper-tts --break-system-packages
+pip install piper-tts
 ```
 
 ## 1. Collect raw audio

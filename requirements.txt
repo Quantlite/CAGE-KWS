@@ -1,0 +1,7 @@
+tensorflow
+numpy
+librosa
+soundfile
+sounddevice  # only for live_test.py
+# Optional, for generate_synthetic_positives.py:
+# piper-tts
